@@ -17,10 +17,10 @@ des données. Les fiches se lisent dans l'app, module « Mémo » (menu « Plus 
 1. **Ne jamais inventer une dose.** Soit l'utilisateur la dicte, soit elle vient d'une source
    officielle lue pendant la conversation (HAS, BDPM `base-donnees-publique.medicaments.gouv.fr`,
    ANSM). Sinon, le dire et ne pas écrire le chiffre.
-2. Ce que Claude apporte lui-même (depuis une source) : `a_verifier = true`, avec
-   `source_libelle` et `source_url`. La fiche affiche alors un avertissement jusqu'à ce que
-   l'utilisateur la valide. Ce que l'utilisateur dicte : `a_verifier = false`, mot pour mot,
-   sans complément. Si Claude modifie un chiffre d'une fiche validée, remettre `a_verifier = true`.
+2. L'app n'affiche **ni avertissement ni source** : une dose écrite paraît sûre. Ce que Claude
+   apporte depuis une source : `a_verifier = true`, `source_libelle`, `source_url`, et le dire
+   clairement dans la réponse (chiffre et source, à relire). Ce que l'utilisateur dicte :
+   `a_verifier = false`, mot pour mot, sans complément.
 3. Compléter la fiche existante plutôt que créer un doublon. Ne supprimer une fiche que sur
    demande explicite.
 
@@ -46,10 +46,18 @@ Chaque élément de `lignes` porte **tous** ces champs (`null` pour un nombre in
 - `id` unique dans la fiche et **stable** : la progression de révision y est attachée. Ne pas
   renuméroter les lignes existantes.
 
-`concentrations` : `[{"nom":"Suspension 500 mg/5 mL","mg":500,"ml":5}]`, pour afficher la dose
-en mL. Elles s'appliquent à **toutes** les lignes de la fiche : une seule substance, et une fiche
-séparée par forme quand les volumes n'auraient pas de sens (suppositoires, sirop, sachets).
-N'inscrire qu'une présentation vérifiée.
+`concentrations` : `[{"nom":"Sirop 2,4 %","mg":120,"ml":5,"pour":"Sirop"}]`, pour afficher la dose
+en mL. `pour` = le `libelle` exact des lignes concernées ; sans `pour`, la présentation s'applique à
+toutes les lignes. N'inscrire qu'une présentation vérifiée.
+
+## Ce que l'app affiche
+
+Une fiche à lignes : on tape le poids, puis on touche un bouton. **Un bouton par `libelle`
+distinct** (« Sirop », « Suppo », « Angine (dès 3 ans) » : la parenthèse s'affiche en petit sous le
+nom). Plusieurs lignes au même `libelle` = tranches de poids (deux qui se chevauchent donnent deux
+dosages au choix). Sous la dose : prises par jour, puis `note` (durée ou intervalle, court, sans
+commentaire). `contenu` d'une fiche à lignes **n'est pas affiché** : ce qui doit se voir va dans
+`libelle` ou `note`. Une substance = une fiche (une seule « Paracétamol enfant » pour ses formes).
 
 `questions` : `[{"id":"q1","question":"…","reponse":"…"}]`. Les lignes du tableau deviennent
 des cartes de révision toutes seules ; `questions` sert aux fiches en texte.
@@ -74,5 +82,5 @@ returning id;
 update memo_fiches set …, updated_at = now() where id = '<id>';
 ```
 
-Répondre en une à trois phrases : la fiche créée ou modifiée, ce qui a été écrit, et si elle est
-marquée « à vérifier » (avec la source).
+Répondre en une à trois phrases : la fiche créée ou modifiée, ce qui a été écrit, et, pour un
+chiffre venu d'une source, la source à relire.
