@@ -26,7 +26,8 @@ des données. Les fiches se lisent dans l'app, module « Mémo » (menu « Plus 
 
 ## Table
 
-`memo_fiches` : `titre` (requis, 120 car.), `categorie` (texte libre : réutiliser une catégorie
+`memo_fiches` : `titre` (requis, 120 car.), `marque` (sous le titre sur la touche de l'accueil, trouvable
+par la recherche : « Augmentin », « Doliprane : sirop, suppo » ; vide si inconnue, ne pas deviner), `categorie` (texte libre : réutiliser une catégorie
 existante), `contenu` (texte libre), `lignes` (jsonb, tableau par poids), `concentrations`
 (jsonb), `questions` (jsonb), `source_libelle`, `source_url` (http ou vide), `a_verifier`.
 
@@ -65,17 +66,17 @@ des cartes de révision toutes seules ; `questions` sert aux fiches en texte.
 ## Déroulé
 
 ```sql
-select id, titre, categorie, a_verifier, lignes, concentrations, questions, contenu
+select id, titre, marque, categorie, a_verifier, lignes, concentrations, questions, contenu
 from memo_fiches
-where titre ilike '%<mot-clé>%' or contenu ilike '%<mot-clé>%';
+where titre ilike '%<mot-clé>%' or marque ilike '%<mot-clé>%' or contenu ilike '%<mot-clé>%';
 ```
 
 Puis insérer ou mettre à jour (échapper les apostrophes en les doublant, ou `$j$…$j$`) :
 
 ```sql
-insert into memo_fiches (titre, categorie, contenu, lignes, concentrations, questions,
+insert into memo_fiches (titre, marque, categorie, contenu, lignes, concentrations, questions,
   source_libelle, source_url, a_verifier)
-values ('<titre>', '<catégorie>', '<texte>', $j$[…]$j$::jsonb, $j$[…]$j$::jsonb,
+values ('<titre>', '<marque>', '<catégorie>', '<texte>', $j$[…]$j$::jsonb, $j$[…]$j$::jsonb,
   $j$[…]$j$::jsonb, '<source>', '<url>', false)
 returning id;
 
