@@ -61,7 +61,7 @@ const browser = await chromium.launch();
 
 // Résolution d'une route dynamique, niveau par niveau : à chaque segment [x], on suit
 // le premier lien de la page courante qui colle au motif, en ignorant les routes
-// statiques sœurs (ex. /pharmacie/revision n'est pas une matière).
+// statiques sœurs (ex. /memo/revision n'est pas une fiche).
 const statiques = new Set(ecrans.filter((e) => !e.dynamique).map((e) => e.route));
 async function resoudre(route, page) {
   const parts = route.split("/").filter(Boolean);
